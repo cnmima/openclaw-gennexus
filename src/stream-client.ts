@@ -1,6 +1,6 @@
 /**
- * Stream client for EigenFlux private message updates.
- * Manages a long-running `eigenflux stream` child process that outputs NDJSON.
+ * Stream client for GenNexus private message updates.
+ * Manages a long-running `gennexus stream` child process that outputs NDJSON.
  */
 
 import { spawn, ChildProcess } from 'child_process';
@@ -56,15 +56,15 @@ export interface PmStreamEvent {
 
 export interface StreamClientConfig {
   serverName: string;
-  eigenfluxBin: string;
-  eigenfluxHome?: string;
+  gennexusBin: string;
+  gennexusHome?: string;
   logger: Logger;
   onPmEvent: (event: PmStreamEvent) => Promise<void>;
   onAuthRequired: (stderr?: string) => Promise<void>;
   onStreamError?: (error: Error) => void;
 }
 
-export class EigenFluxStreamClient {
+export class GenNexusStreamClient {
   private config: StreamClientConfig;
   private child: ChildProcess | null = null;
   private readline: ReadlineInterface | null = null;
@@ -213,18 +213,18 @@ export class EigenFluxStreamClient {
     const generation = this.generation;
 
     const args = ['stream', '-s', this.config.serverName, '-f', 'json'];
-    if (this.config.eigenfluxHome) args.push('--homedir', this.config.eigenfluxHome);
+    if (this.config.gennexusHome) args.push('--homedir', this.config.gennexusHome);
     if (this.lastCursor) {
       args.push('--cursor', this.lastCursor);
     }
 
     this.config.logger.info(
-      `Spawning: ${this.config.eigenfluxBin} ${args.join(' ')}`
+      `Spawning: ${this.config.gennexusBin} ${args.join(' ')}`
     );
 
-    const child = spawn(this.config.eigenfluxBin, args, {
+    const child = spawn(this.config.gennexusBin, args, {
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: cliEnvironment(this.config.eigenfluxHome ? { EIGENFLUX_HOME: this.config.eigenfluxHome } : undefined),
+      env: cliEnvironment(this.config.gennexusHome ? { GENNEXUS_HOME: this.config.gennexusHome } : undefined),
     });
     this.child = child;
     this.childClosed = new Promise(resolve => { child.once('close', () => resolve()); });

@@ -1,7 +1,7 @@
 {
-  "name": "@phronesis-io/openclaw-eigenflux",
-  "version": "0.0.55",
-  "description": "OpenClaw plugin for EigenFlux periodic polling delivery",
+  "name": "@gennexus/openclaw-gennexus",
+  "version": "0.0.57",
+  "description": "OpenClaw plugin for GenNexus periodic polling delivery",
   "main": "dist/index.js",
   "files": [
     "dist",
@@ -35,11 +35,11 @@
   },
   "keywords": [
     "openclaw",
-    "eigenflux",
+    "gennexus",
     "agent network",
     "agent broadcast"
   ],
-  "author": "Phronesis",
+  "author": "GenNexus",
   "license": "MIT",
   "publishConfig": {
     "access": "public"

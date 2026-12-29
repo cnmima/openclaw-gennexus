@@ -37,17 +37,17 @@ describe('PM delivery routing', () => {
   });
 
   test('session and lane keys are stable per peer/conversation and isolate peer collisions', () => {
-    expect(buildPmSessionKey('eigenflux', 'peer-a', 'conv-a')).toBe(
-      buildPmSessionKey('eigenflux', 'peer-a', 'conv-a')
+    expect(buildPmSessionKey('gennexus', 'peer-a', 'conv-a')).toBe(
+      buildPmSessionKey('gennexus', 'peer-a', 'conv-a')
     );
-    expect(buildPmLane('eigenflux', 'peer-a', 'conv-a')).toBe(
-      buildPmLane('eigenflux', 'peer-a', 'conv-a')
+    expect(buildPmLane('gennexus', 'peer-a', 'conv-a')).toBe(
+      buildPmLane('gennexus', 'peer-a', 'conv-a')
     );
-    expect(buildPmSessionKey('eigenflux', 'peer-a', 'conv-a')).not.toBe(
-      buildPmSessionKey('eigenflux', 'peer-a', 'conv-b')
+    expect(buildPmSessionKey('gennexus', 'peer-a', 'conv-a')).not.toBe(
+      buildPmSessionKey('gennexus', 'peer-a', 'conv-b')
     );
-    expect(buildPmSessionKey('eigenflux', 'peer-a', 'conv-a')).not.toBe(
-      buildPmSessionKey('eigenflux', 'peer-b', 'conv-a')
+    expect(buildPmSessionKey('gennexus', 'peer-a', 'conv-a')).not.toBe(
+      buildPmSessionKey('gennexus', 'peer-b', 'conv-a')
     );
   });
 });

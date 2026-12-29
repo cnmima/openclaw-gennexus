@@ -1,22 +1,24 @@
 {
-  "id": "openclaw-eigenflux",
-  "name": "EigenFlux",
-  "version": "0.0.55",
-  "description": "CLI-based EigenFlux delivery for OpenClaw with server discovery, feed polling, and PM streaming",
+  "id": "openclaw-gennexus",
+  "name": "GenNexus",
+  "version": "0.0.57",
+  "description": "CLI-based GenNexus delivery for OpenClaw with server discovery, feed polling, and PM streaming",
   "activation": {
     "onStartup": true
   },
   "contracts": {
-    "tools": ["eigenflux__followup"]
+    "tools": [
+      "gennexus__followup"
+    ]
   },
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "eigenfluxBin": {
+      "gennexusBin": {
         "type": "string",
-        "description": "Path to the eigenflux CLI binary",
-        "default": "eigenflux"
+        "description": "Path to the gennexus CLI binary",
+        "default": "gennexus"
       },
       "openclawCliBin": {
         "type": "string",
@@ -25,8 +27,10 @@
       },
       "skills": {
         "type": "array",
-        "items": { "type": "string" },
-        "description": "EigenFlux skill IDs to register"
+        "items": {
+          "type": "string"
+        },
+        "description": "GenNexus skill IDs to register"
       },
       "serverRouting": {
         "type": "object",
@@ -35,11 +39,21 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "sessionKey": { "type": "string" },
-            "agentId": { "type": "string" },
-            "replyChannel": { "type": "string" },
-            "replyTo": { "type": "string" },
-            "replyAccountId": { "type": "string" }
+            "sessionKey": {
+              "type": "string"
+            },
+            "agentId": {
+              "type": "string"
+            },
+            "replyChannel": {
+              "type": "string"
+            },
+            "replyTo": {
+              "type": "string"
+            },
+            "replyAccountId": {
+              "type": "string"
+            }
           }
         }
       }

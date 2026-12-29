@@ -1,10 +1,10 @@
 /**
- * Agent-side settings reporter for EigenFlux.
+ * Agent-side settings reporter for GenNexus.
  *
  * Pushes the agent's local runtime mode to the backend on every heartbeat by
- * delegating to the eigenflux CLI:
+ * delegating to the gennexus CLI:
  *
- *   eigenflux settings push --mode <plugin|skill> -s <server>
+ *   gennexus settings push --mode <plugin|skill> -s <server>
  *
  * The CLI owns identity persistence and compares its last successful report,
  * issuing a V1/V2 settings PUT when metadata changes or the daily report is due.
@@ -17,14 +17,14 @@
  * never propagates, so it cannot interrupt the heartbeat/poll loop.
  */
 
-import { execEigenflux } from './cli-executor';
+import { execGenNexus } from './cli-executor';
 import { Logger } from './logger';
 
 export type AgentMode = 'plugin' | 'skill';
 
 export interface SettingsReporterConfig {
   serverName: string;
-  eigenfluxBin: string;
+  gennexusBin: string;
   logger: Logger;
   /** Injectable mode resolver; the native polling service defaults to plugin. */
   resolveMode?: () => AgentMode | undefined;
@@ -39,11 +39,11 @@ export function resolveAgentMode(_env: NodeJS.ProcessEnv = process.env): AgentMo
 }
 
 /**
- * Triggers the eigenflux CLI to push the agent's settings to the backend.
+ * Triggers the gennexus CLI to push the agent's settings to the backend.
  * Change-detection and dedup live in the CLI; this class just resolves the
  * runtime mode and spawns the command once per heartbeat, best-effort.
  */
-export class EigenFluxSettingsReporter {
+export class GenNexusSettingsReporter {
   private readonly config: SettingsReporterConfig;
   private readonly resolveMode: () => AgentMode | undefined;
   private inFlight = false;
@@ -67,7 +67,7 @@ export class EigenFluxSettingsReporter {
   }
 
   /**
-   * Invoke `eigenflux settings push` for the configured server. Returns true if
+   * Invoke `gennexus settings push` for the configured server. Returns true if
    * the CLI ran successfully, false if it was skipped (in flight) or failed.
    * Never throws.
    */
@@ -93,10 +93,10 @@ export class EigenFluxSettingsReporter {
 
       if (this.observedModel) args.push('--model', this.observedModel);
 
-      const result = await execEigenflux<string>(this.config.eigenfluxBin, args, {
+      const result = await execGenNexus<string>(this.config.gennexusBin, args, {
         logger: this.config.logger,
         parseJson: false,
-        env: { EIGENFLUX_MODEL: undefined },
+        env: { GENNEXUS_MODEL: undefined },
       });
 
       if (result.kind === 'success') {
@@ -112,7 +112,7 @@ export class EigenFluxSettingsReporter {
         return false;
       }
       if (result.kind === 'not_installed') {
-        this.config.logger.warn(`Settings push: eigenflux CLI not installed (bin=${result.bin})`);
+        this.config.logger.warn(`Settings push: gennexus CLI not installed (bin=${result.bin})`);
         return false;
       }
       // kind === 'error'

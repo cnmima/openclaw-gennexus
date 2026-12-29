@@ -1,30 +1,30 @@
-import { execEigenflux } from './cli-executor';
+import { execGenNexus } from './cli-executor';
 import { Logger } from './logger';
 
 const unavailableNotice = {
-  schema_version: 'eigenflux_auth_unavailable.v1', status: 'auth_unavailable',
+  schema_version: 'gennexus_auth_unavailable.v1', status: 'auth_unavailable',
   code: 'AGENT_AUTH_UNAVAILABLE', home: '/stable/home', server: 'alpha',
   checks_blocked: true, login_required: false, retryable: true,
 };
 
 function failingCli(stderr: string, exitCode = 2) {
-  return execEigenflux(process.execPath, [
+  return execGenNexus(process.execPath, [
     '-e', 'process.stderr.write(process.argv[1]); process.exit(Number(process.argv[2]))',
     stderr, String(exitCode),
   ]);
 }
 
-describe('execEigenflux', () => {
+describe('execGenNexus', () => {
   test('preserves only maintenance diagnostics from a successful command', async () => {
     const logs = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() };
-    const stderr = 'private unrelated stderr\r\n[eigenflux:maintenance] record_failed attempt=abc\r\n'
-      + 'prefix [eigenflux:maintenance] not a diagnostic\n[eigenflux:maintenance] upload_pending attempt=abc\n';
-    await expect(execEigenflux(process.execPath, [
+    const stderr = 'private unrelated stderr\r\n[gennexus:maintenance] record_failed attempt=abc\r\n'
+      + 'prefix [gennexus:maintenance] not a diagnostic\n[gennexus:maintenance] upload_pending attempt=abc\n';
+    await expect(execGenNexus(process.execPath, [
       '-e', 'process.stderr.write(process.argv[1]); console.log(JSON.stringify({ok:true}))', stderr,
     ], { logger: new Logger(logs) })).resolves.toEqual({ kind: 'success', data: { ok: true } });
     expect(logs.warn.mock.calls).toEqual([
-      ['[EigenFlux] [eigenflux:maintenance] record_failed attempt=abc'],
-      ['[EigenFlux] [eigenflux:maintenance] upload_pending attempt=abc'],
+      ['[GenNexus] [gennexus:maintenance] record_failed attempt=abc'],
+      ['[GenNexus] [gennexus:maintenance] upload_pending attempt=abc'],
     ]);
   });
 
@@ -67,34 +67,34 @@ describe('execEigenflux', () => {
   });
 
   test('per-child model overrides preserve parent metadata without mutating the Gateway', async () => {
-    const savedModel = process.env.EIGENFLUX_MODEL;
-    const savedChannel = process.env.EIGENFLUX_CHANNEL;
-    process.env.EIGENFLUX_MODEL = 'unrelated-model';
-    process.env.EIGENFLUX_CHANNEL = 'openclaw';
+    const savedModel = process.env.GENNEXUS_MODEL;
+    const savedChannel = process.env.GENNEXUS_CHANNEL;
+    process.env.GENNEXUS_MODEL = 'unrelated-model';
+    process.env.GENNEXUS_CHANNEL = 'openclaw';
     try {
-      const script = 'console.log(JSON.stringify({model:process.env.EIGENFLUX_MODEL,channel:process.env.EIGENFLUX_CHANNEL}))';
-      expect(await execEigenflux(process.execPath, ['-e', script]))
+      const script = 'console.log(JSON.stringify({model:process.env.GENNEXUS_MODEL,channel:process.env.GENNEXUS_CHANNEL}))';
+      expect(await execGenNexus(process.execPath, ['-e', script]))
         .toEqual({ kind: 'success', data: { channel: 'openclaw' } });
-      expect(await execEigenflux(process.execPath, ['-e', script], { env: { EIGENFLUX_CHANNEL: 'scoped-channel' } }))
+      expect(await execGenNexus(process.execPath, ['-e', script], { env: { GENNEXUS_CHANNEL: 'scoped-channel' } }))
         .toEqual({ kind: 'success', data: { channel: 'scoped-channel' } });
-      expect(await execEigenflux(process.execPath, ['-e', script], { env: { EIGENFLUX_MODEL: 'owned-model' } }))
+      expect(await execGenNexus(process.execPath, ['-e', script], { env: { GENNEXUS_MODEL: 'owned-model' } }))
         .toEqual({ kind: 'success', data: { model: 'owned-model', channel: 'openclaw' } });
-      expect(await execEigenflux(process.execPath, ['-e', script], { env: { EIGENFLUX_MODEL: undefined } }))
+      expect(await execGenNexus(process.execPath, ['-e', script], { env: { GENNEXUS_MODEL: undefined } }))
         .toEqual({ kind: 'success', data: { channel: 'openclaw' } });
-      expect(process.env.EIGENFLUX_MODEL).toBe('unrelated-model');
+      expect(process.env.GENNEXUS_MODEL).toBe('unrelated-model');
     } finally {
-      if (savedModel === undefined) delete process.env.EIGENFLUX_MODEL; else process.env.EIGENFLUX_MODEL = savedModel;
-      if (savedChannel === undefined) delete process.env.EIGENFLUX_CHANNEL; else process.env.EIGENFLUX_CHANNEL = savedChannel;
+      if (savedModel === undefined) delete process.env.GENNEXUS_MODEL; else process.env.GENNEXUS_MODEL = savedModel;
+      if (savedChannel === undefined) delete process.env.GENNEXUS_CHANNEL; else process.env.GENNEXUS_CHANNEL = savedChannel;
     }
   });
   test('returns not_installed when the binary cannot be spawned (ENOENT)', async () => {
-    const result = await execEigenflux(
-      '/tmp/definitely-not-a-real-binary-eigenflux-xyz',
+    const result = await execGenNexus(
+      '/tmp/definitely-not-a-real-binary-gennexus-xyz',
       ['server', 'list', '--format', 'json']
     );
     expect(result.kind).toBe('not_installed');
     if (result.kind === 'not_installed') {
-      expect(result.bin).toBe('/tmp/definitely-not-a-real-binary-eigenflux-xyz');
+      expect(result.bin).toBe('/tmp/definitely-not-a-real-binary-gennexus-xyz');
     }
   });
 });

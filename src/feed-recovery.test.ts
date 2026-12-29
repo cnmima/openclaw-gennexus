@@ -1,5 +1,5 @@
 import type {OpenClawPluginApi} from 'openclaw/plugin-sdk';
-import {EigenFluxNotifier} from './notifier';
+import {GenNexusNotifier} from './notifier';
 import {Logger} from './logger';
 import {FeedPushScheduler, UnconfirmedFeedDeliveryError} from './feed-push-scheduler';
 
@@ -17,7 +17,7 @@ function setup() {
   const cancel = jest.fn();
   const runtime = {subagent: {run, waitForRun}, tasks: {runs: {bindSession: () => ({list, cancel})}}};
   const logger = new Logger({info: jest.fn(), warn: jest.fn(), debug: jest.fn(), error: jest.fn()});
-  return {run, list, cancel, waitForRun, logger, notifier: new EigenFluxNotifier({runtime, config: {}} as unknown as OpenClawPluginApi, logger,
+  return {run, list, cancel, waitForRun, logger, notifier: new GenNexusNotifier({runtime, config: {}} as unknown as OpenClawPluginApi, logger,
     {serverName: 'test', sessionKey: 'agent:main:main', agentId: 'main', openclawCliBin: 'openclaw'})};
 }
 

@@ -1,9 +1,9 @@
-import { execEigenflux } from './cli-executor';
+import { execGenNexus } from './cli-executor';
 import { Logger } from './logger';
 
 export interface HeartbeatPlanRunnerConfig {
-  eigenfluxBin: string;
-  eigenfluxHome: string;
+  gennexusBin: string;
+  gennexusHome: string;
   serverName: string;
   logger: Logger;
   onAuthRequired?: (stderr?: string) => void | Promise<void>;
@@ -11,7 +11,7 @@ export interface HeartbeatPlanRunnerConfig {
 }
 
 export interface HeartbeatExecutionPlan {
-  schema_version: 'eigenflux_heartbeat_plan.v1';
+  schema_version: 'gennexus_heartbeat_plan.v1';
   cli_version?: string;
   cli_update?: {
     status: string;
@@ -28,12 +28,12 @@ export interface HeartbeatExecutionPlan {
 function isHeartbeatExecutionPlan(value: unknown): value is HeartbeatExecutionPlan {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const plan = value as Record<string, unknown>;
-  return plan.schema_version === 'eigenflux_heartbeat_plan.v1' &&
+  return plan.schema_version === 'gennexus_heartbeat_plan.v1' &&
     typeof plan.agent_prompt === 'string' && plan.agent_prompt.trim().length > 0 &&
     typeof plan.wake_on_empty === 'boolean';
 }
 
-export class EigenFluxHeartbeatPlanRunner {
+export class GenNexusHeartbeatPlanRunner {
   private inFlight = false;
   private lastUpdateDeferral?: string;
 
@@ -48,11 +48,11 @@ export class EigenFluxHeartbeatPlanRunner {
 
     this.inFlight = true;
     try {
-      const result = await execEigenflux<unknown>(
-        this.config.eigenfluxBin,
+      const result = await execGenNexus<unknown>(
+        this.config.gennexusBin,
         [
           '--homedir',
-          this.config.eigenfluxHome,
+          this.config.gennexusHome,
           '--server',
           this.config.serverName,
           'heartbeat',
@@ -68,16 +68,16 @@ export class EigenFluxHeartbeatPlanRunner {
           this.logCLIUpdate(result.data.cli_update);
           return result.data;
         }
-        this.config.logger.warn('Heartbeat plan returned an invalid execution contract; update the EigenFlux CLI');
+        this.config.logger.warn('Heartbeat plan returned an invalid execution contract; update the GenNexus CLI');
         return null;
       }
       if (result.kind === 'auth_required') {
-        this.config.logger.warn('Heartbeat plan requires EigenFlux authentication');
+        this.config.logger.warn('Heartbeat plan requires GenNexus authentication');
         await this.config.onAuthRequired?.(result.stderr);
         return null;
       }
       if (result.kind === 'not_installed') {
-        this.config.logger.warn(`Heartbeat plan: eigenflux CLI not installed (bin=${result.bin})`);
+        this.config.logger.warn(`Heartbeat plan: gennexus CLI not installed (bin=${result.bin})`);
         return null;
       }
       if (result.authenticationUnavailable) {

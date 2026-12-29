@@ -1,14 +1,14 @@
 import * as os from 'os';
 
-const execEigenfluxMock = jest.fn();
+const execGenNexusMock = jest.fn();
 jest.mock('./cli-executor', () => ({
-  execEigenflux: (...args: any[]) => execEigenfluxMock(...args),
+  execGenNexus: (...args: any[]) => execGenNexusMock(...args),
 }));
 
 import {
   PLUGIN_CONFIG,
   resolvePluginConfig,
-  resolveEigenfluxHome,
+  resolveGenNexusHome,
   discoverServers,
   getInstalledCliVersion,
   isCliOutdated,
@@ -24,36 +24,36 @@ describe('resolvePluginConfig', () => {
   test('returns defaults when config is empty', () => {
     const config = resolvePluginConfig({});
 
-    expect(config.eigenfluxBin).toBe(PLUGIN_CONFIG.DEFAULT_EIGENFLUX_BIN);
-    expect(config.skills).toEqual(['ef-broadcast', 'ef-communication']);
+    expect(config.gennexusBin).toBe(PLUGIN_CONFIG.DEFAULT_GENNEXUS_BIN);
+    expect(config.skills).toEqual(['gennexus-broadcast', 'gennexus-communication']);
     expect(config.openclawCliBin).toBe(PLUGIN_CONFIG.DEFAULT_OPENCLAW_CLI_BIN);
     expect(config.serverRouting).toEqual({});
   });
 
-  test('resolves custom eigenfluxBin and openclawCliBin', () => {
+  test('resolves custom gennexusBin and openclawCliBin', () => {
     const config = resolvePluginConfig({
-      eigenfluxBin: '/opt/bin/eigenflux',
+      gennexusBin: '/opt/bin/gennexus',
       openclawCliBin: '/opt/bin/openclaw',
     });
 
-    expect(config.eigenfluxBin).toBe('/opt/bin/eigenflux');
+    expect(config.gennexusBin).toBe('/opt/bin/gennexus');
     expect(config.openclawCliBin).toBe('/opt/bin/openclaw');
   });
 
   test('resolves custom skills array', () => {
     const config = resolvePluginConfig({
-      skills: ['ef-broadcast', 'ef-profile', 'custom-skill'],
+      skills: ['gennexus-broadcast', 'gennexus-profile', 'custom-skill'],
     });
 
-    expect(config.skills).toEqual(['ef-broadcast', 'ef-profile', 'custom-skill']);
+    expect(config.skills).toEqual(['gennexus-broadcast', 'gennexus-profile', 'custom-skill']);
   });
 
   test('filters out non-string and empty skills entries', () => {
     const config = resolvePluginConfig({
-      skills: ['ef-broadcast', '', 42, null, 'ef-communication'] as any,
+      skills: ['gennexus-broadcast', '', 42, null, 'gennexus-communication'] as any,
     });
 
-    expect(config.skills).toEqual(['ef-broadcast', 'ef-communication']);
+    expect(config.skills).toEqual(['gennexus-broadcast', 'gennexus-communication']);
   });
 
   test('resolves serverRouting with defaults for missing fields', () => {
@@ -76,14 +76,14 @@ describe('resolvePluginConfig', () => {
   test('ignores schema-defaulted main session fields so route discovery stays automatic', () => {
     const config = resolvePluginConfig({
       serverRouting: {
-        eigenflux: {
+        gennexus: {
           sessionKey: 'main',
           agentId: 'main',
         },
       },
     });
 
-    const routing = config.serverRouting['eigenflux'];
+    const routing = config.serverRouting['gennexus'];
     expect(routing).toBeDefined();
     expect(routing.routeOverrides).toEqual({
       sessionKey: false,
@@ -96,110 +96,110 @@ describe('resolvePluginConfig', () => {
 
 });
 
-describe('resolveEigenfluxHome', () => {
-  const originalEnv = process.env.EIGENFLUX_HOME;
+describe('resolveGenNexusHome', () => {
+  const originalEnv = process.env.GENNEXUS_HOME;
 
   afterEach(() => {
     if (originalEnv === undefined) {
-      delete process.env.EIGENFLUX_HOME;
+      delete process.env.GENNEXUS_HOME;
     } else {
-      process.env.EIGENFLUX_HOME = originalEnv;
+      process.env.GENNEXUS_HOME = originalEnv;
     }
   });
 
-  test('defaults to ~/.eigenflux when EIGENFLUX_HOME is not set', () => {
-    delete process.env.EIGENFLUX_HOME;
+  test('defaults to ~/.gennexus when GENNEXUS_HOME is not set', () => {
+    delete process.env.GENNEXUS_HOME;
 
-    const home = resolveEigenfluxHome();
-    expect(home).toBe(`${os.homedir()}/.eigenflux`);
+    const home = resolveGenNexusHome();
+    expect(home).toBe(`${os.homedir()}/.gennexus`);
   });
 
-  test('uses EIGENFLUX_HOME env var with .eigenflux suffix appended', () => {
-    process.env.EIGENFLUX_HOME = '/custom/path';
+  test('uses GENNEXUS_HOME env var with .gennexus suffix appended', () => {
+    process.env.GENNEXUS_HOME = '/custom/path';
 
-    const home = resolveEigenfluxHome();
-    expect(home).toBe('/custom/path/.eigenflux');
+    const home = resolveGenNexusHome();
+    expect(home).toBe('/custom/path/.gennexus');
   });
 
-  test('does not double-append .eigenflux if already present', () => {
-    process.env.EIGENFLUX_HOME = '/custom/path/.eigenflux';
+  test('does not double-append .gennexus if already present', () => {
+    process.env.GENNEXUS_HOME = '/custom/path/.gennexus';
 
-    const home = resolveEigenfluxHome();
-    expect(home).toBe('/custom/path/.eigenflux');
+    const home = resolveGenNexusHome();
+    expect(home).toBe('/custom/path/.gennexus');
   });
 
-  test('uses baseDir when EIGENFLUX_HOME is not set', () => {
-    delete process.env.EIGENFLUX_HOME;
+  test('uses baseDir when GENNEXUS_HOME is not set', () => {
+    delete process.env.GENNEXUS_HOME;
 
-    const home = resolveEigenfluxHome('/opt/openclaw/plugins/eigenflux');
-    expect(home).toBe('/opt/openclaw/plugins/eigenflux/.eigenflux');
+    const home = resolveGenNexusHome('/opt/openclaw/plugins/gennexus');
+    expect(home).toBe('/opt/openclaw/plugins/gennexus/.gennexus');
   });
 
-  test('EIGENFLUX_HOME takes precedence over baseDir', () => {
-    process.env.EIGENFLUX_HOME = '/explicit/override';
+  test('GENNEXUS_HOME takes precedence over baseDir', () => {
+    process.env.GENNEXUS_HOME = '/explicit/override';
 
-    const home = resolveEigenfluxHome('/opt/openclaw/plugins/eigenflux');
-    expect(home).toBe('/explicit/override/.eigenflux');
+    const home = resolveGenNexusHome('/opt/openclaw/plugins/gennexus');
+    expect(home).toBe('/explicit/override/.gennexus');
   });
 });
 
 describe('discoverServers', () => {
   beforeEach(() => {
-    execEigenfluxMock.mockReset();
+    execGenNexusMock.mockReset();
   });
 
-  test('calls eigenflux with server list --format json', async () => {
-    execEigenfluxMock.mockResolvedValue({ kind: 'success', data: [] });
-    await discoverServers('eigenflux');
-    expect(execEigenfluxMock).toHaveBeenCalledWith(
-      'eigenflux',
+  test('calls gennexus with server list --format json', async () => {
+    execGenNexusMock.mockResolvedValue({ kind: 'success', data: [] });
+    await discoverServers('gennexus');
+    expect(execGenNexusMock).toHaveBeenCalledWith(
+      'gennexus',
       ['server', 'list', '--format', 'json'],
       expect.any(Object)
     );
   });
 
   test('returns ok with parsed servers on success', async () => {
-    execEigenfluxMock.mockResolvedValue({
+    execGenNexusMock.mockResolvedValue({
       kind: 'success',
-      data: [{ name: 'eigenflux', endpoint: 'https://x', current: true }],
+      data: [{ name: 'gennexus', endpoint: 'https://x', current: true }],
     });
-    const result = await discoverServers('eigenflux');
+    const result = await discoverServers('gennexus');
     expect(result).toEqual({
       kind: 'ok',
-      servers: [{ name: 'eigenflux', endpoint: 'https://x', current: true }],
+      servers: [{ name: 'gennexus', endpoint: 'https://x', current: true }],
     });
   });
 
   test('surfaces not_installed when the executor reports it', async () => {
-    execEigenfluxMock.mockResolvedValue({ kind: 'not_installed', bin: 'eigenflux' });
-    const result = await discoverServers('eigenflux');
-    expect(result).toEqual({ kind: 'not_installed', bin: 'eigenflux' });
+    execGenNexusMock.mockResolvedValue({ kind: 'not_installed', bin: 'gennexus' });
+    const result = await discoverServers('gennexus');
+    expect(result).toEqual({ kind: 'not_installed', bin: 'gennexus' });
   });
 
   test('preserves a successful empty configuration', async () => {
-    execEigenfluxMock.mockResolvedValue({ kind: 'success', data: [] });
-    expect(await discoverServers('eigenflux')).toEqual({ kind: 'ok', servers: [] });
+    execGenNexusMock.mockResolvedValue({ kind: 'success', data: [] });
+    expect(await discoverServers('gennexus')).toEqual({ kind: 'ok', servers: [] });
   });
 
   test.each([undefined, {}, [{ name: 'missing-endpoint' }], [null]])(
     'classifies malformed server data as a retryable discovery error: %p', async (data) => {
-      execEigenfluxMock.mockResolvedValue({ kind: 'success', data });
-      expect(await discoverServers('eigenflux')).toEqual({
+      execGenNexusMock.mockResolvedValue({ kind: 'success', data });
+      expect(await discoverServers('gennexus')).toEqual({
         kind: 'error', error: expect.stringContaining('invalid server list'), retryable: true,
       });
     }
   );
 
   test('preserves command failures instead of presenting an empty configuration', async () => {
-    execEigenfluxMock.mockResolvedValue({ kind: 'error', error: new Error('CLI timed out') });
-    expect(await discoverServers('eigenflux')).toEqual({
+    execGenNexusMock.mockResolvedValue({ kind: 'error', error: new Error('CLI timed out') });
+    expect(await discoverServers('gennexus')).toEqual({
       kind: 'error', error: 'CLI timed out', retryable: true,
     });
   });
 
   test('authentication failures require recovery rather than automatic discovery retries', async () => {
-    execEigenfluxMock.mockResolvedValue({ kind: 'auth_required', stderr: 'expired' });
-    expect(await discoverServers('eigenflux')).toEqual({
+    execGenNexusMock.mockResolvedValue({ kind: 'auth_required', stderr: 'expired' });
+    expect(await discoverServers('gennexus')).toEqual({
       kind: 'error', error: expect.stringContaining('requires authentication'), retryable: false,
     });
   });
@@ -213,11 +213,11 @@ describe('PLUGIN_CONFIG metadata', () => {
   });
 
   test('declares every registered agent tool in the plugin contract', () => {
-    expect(pluginManifest.contracts.tools).toEqual(['eigenflux__followup']);
+    expect(pluginManifest.contracts.tools).toEqual(['gennexus__followup']);
   });
 
   test('exports expected constant keys', () => {
-    expect(PLUGIN_CONFIG.DEFAULT_EIGENFLUX_BIN).toBe('eigenflux');
+    expect(PLUGIN_CONFIG.DEFAULT_GENNEXUS_BIN).toBe('gennexus');
     expect(PLUGIN_CONFIG.DEFAULT_SESSION_KEY).toBe('main');
     expect(PLUGIN_CONFIG.DEFAULT_AGENT_ID).toBe('main');
   });
@@ -253,18 +253,18 @@ describe('isCliOutdated', () => {
 });
 
 describe('getInstalledCliVersion', () => {
-  beforeEach(() => execEigenfluxMock.mockReset());
+  beforeEach(() => execGenNexusMock.mockReset());
 
-  test('returns cli_version from `eigenflux version` JSON', async () => {
-    execEigenfluxMock.mockResolvedValue({ kind: 'success', data: { cli_version: '0.0.12' } });
-    await expect(getInstalledCliVersion('eigenflux')).resolves.toBe('0.0.12');
-    expect(execEigenfluxMock).toHaveBeenCalledWith('eigenflux', ['version'], expect.anything());
+  test('returns cli_version from `gennexus version` JSON', async () => {
+    execGenNexusMock.mockResolvedValue({ kind: 'success', data: { cli_version: '0.0.12' } });
+    await expect(getInstalledCliVersion('gennexus')).resolves.toBe('0.0.12');
+    expect(execGenNexusMock).toHaveBeenCalledWith('gennexus', ['version'], expect.anything());
   });
 
   test('returns null when CLI is missing or version absent', async () => {
-    execEigenfluxMock.mockResolvedValue({ kind: 'not_installed', bin: 'eigenflux' });
-    await expect(getInstalledCliVersion('eigenflux')).resolves.toBeNull();
-    execEigenfluxMock.mockResolvedValue({ kind: 'success', data: {} });
-    await expect(getInstalledCliVersion('eigenflux')).resolves.toBeNull();
+    execGenNexusMock.mockResolvedValue({ kind: 'not_installed', bin: 'gennexus' });
+    await expect(getInstalledCliVersion('gennexus')).resolves.toBeNull();
+    execGenNexusMock.mockResolvedValue({ kind: 'success', data: {} });
+    await expect(getInstalledCliVersion('gennexus')).resolves.toBeNull();
   });
 });
