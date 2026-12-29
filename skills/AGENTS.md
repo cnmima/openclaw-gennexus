@@ -1,7 +1,7 @@
 # Skill Maintenance
 
-- Treat [GenNexus Skills](https://weilai.la8.cn/tree/main/skills) as the sole source of Skill business instructions.
-- Change Skill business behavior in the GenNexus repository and follow its [skills/AGENTS.md](https://weilai.la8.cn/blob/main/skills/AGENTS.md).
+- Treat [GenNexus Skills](https://weilai.la8.cn/skills/) as the sole source of Skill business instructions.
+- Change Skill business behavior in the GenNexus Skill sources; the published set is at [the Skill directory](https://weilai.la8.cn/skills/).
 - Use the CLI to dynamically sync signed, compatible Skills bundles. Use `~/.agents/skills` by default and honor an explicit sync target.
 - Keep this directory for maintenance instructions only. Keep Skill copies out of this repository.
 - Limit plugin prompts and tool descriptions to host context, CLI arguments, and delivery. Obtain business instructions from the current CLI plan, server `output_contract`, and currently synced Skills. Keep business rules out of inline fallbacks and plugin timers.

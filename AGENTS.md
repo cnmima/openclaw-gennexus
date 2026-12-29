@@ -30,4 +30,4 @@ Run `pnpm build` and `pnpm test`. Cover central instruction pass-through, missin
 
 When releasing a plugin version, run `pnpm bump-version <version>` to synchronize package, manifest, and runtime versions. Pure central Skill changes do not require a plugin release.
 
-The Claude Code plugin lives in https://weilai.la8.cn-claude-plugin.
+The Claude Code plugin lives in https://github.com/cnmima/gennexus-claude-plugin.
