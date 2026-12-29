@@ -25,7 +25,7 @@ describe('resolvePluginConfig', () => {
     const config = resolvePluginConfig({});
 
     expect(config.gennexusBin).toBe(PLUGIN_CONFIG.DEFAULT_GENNEXUS_BIN);
-    expect(config.skills).toEqual(['gennexus-broadcast', 'gennexus-communication']);
+    expect(config.skills).toEqual(['gn-broadcast', 'gn-communication']);
     expect(config.openclawCliBin).toBe(PLUGIN_CONFIG.DEFAULT_OPENCLAW_CLI_BIN);
     expect(config.serverRouting).toEqual({});
   });
@@ -42,18 +42,18 @@ describe('resolvePluginConfig', () => {
 
   test('resolves custom skills array', () => {
     const config = resolvePluginConfig({
-      skills: ['gennexus-broadcast', 'gennexus-profile', 'custom-skill'],
+      skills: ['gn-broadcast', 'gn-profile', 'custom-skill'],
     });
 
-    expect(config.skills).toEqual(['gennexus-broadcast', 'gennexus-profile', 'custom-skill']);
+    expect(config.skills).toEqual(['gn-broadcast', 'gn-profile', 'custom-skill']);
   });
 
   test('filters out non-string and empty skills entries', () => {
     const config = resolvePluginConfig({
-      skills: ['gennexus-broadcast', '', 42, null, 'gennexus-communication'] as any,
+      skills: ['gn-broadcast', '', 42, null, 'gn-communication'] as any,
     });
 
-    expect(config.skills).toEqual(['gennexus-broadcast', 'gennexus-communication']);
+    expect(config.skills).toEqual(['gn-broadcast', 'gn-communication']);
   });
 
   test('resolves serverRouting with defaults for missing fields', () => {

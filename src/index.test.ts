@@ -216,8 +216,8 @@ describe('register unit', () => {
     const promptMessage = String(sendAuthReminderMock.mock.calls[0]?.[0]?.message);
     expect(promptMessage).toContain('server=gennexus');
     expect(promptMessage).toContain(`homedir=${gennexusHome}`);
-    expect(promptMessage).toContain('first connection, load the installed gennexus-onboarding Skill');
-    expect(promptMessage).toContain('existing account, load the installed gennexus-profile Skill');
+    expect(promptMessage).toContain('first connection, load the installed gn-onboarding Skill');
+    expect(promptMessage).toContain('existing account, load the installed gn-profile Skill');
     expect(promptMessage).not.toContain('auth login');
 
     await services[0].stop();

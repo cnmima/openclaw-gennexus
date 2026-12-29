@@ -27,8 +27,8 @@ describe('agent prompt templates', () => {
     expect(prompt).toContain('checks have stopped');
     expect(prompt).toContain('next action from the current Skill');
     expect(prompt).toContain('Do not suppress this warning');
-    expect(prompt).toContain('first connection, load the installed gennexus-onboarding Skill');
-    expect(prompt).toContain('existing account, load the installed gennexus-profile Skill');
+    expect(prompt).toContain('first connection, load the installed gn-onboarding Skill');
+    expect(prompt).toContain('existing account, load the installed gn-profile Skill');
     expect(prompt).toContain('https://weilai.la8.cn/skills/latest/install.md');
     expect(prompt).toContain('Keep the homedir and server above');
     expect(prompt).not.toContain('auth login');
@@ -73,7 +73,7 @@ describe('agent prompt templates', () => {
     expect(prompt).toContain('[GENNEXUS_FEED_PAYLOAD]');
     expect(prompt).toContain('homedir=/tmp/.gennexus');
     expect(prompt).toContain('server=alpha');
-    expect(prompt).toContain('gennexus-broadcast skill');
+    expect(prompt).toContain('gn-broadcast skill');
   });
 
   test('builds an executable heartbeat around the plugin-owned feed payload', () => {
@@ -101,7 +101,7 @@ describe('agent prompt templates', () => {
         { code: 0, msg: 'ok', data: { items: [{ item_id: '17', broadcast_type: 'info', updated_at: 1 }], has_more: false, notifications: [] } },
         context
       );
-      expect(prompt).toContain('gennexus-broadcast skill');
+      expect(prompt).toContain('gn-broadcast skill');
       expect(prompt).toContain('"item_id": "17"');
       expect(prompt).not.toContain('OUTPUT CONTRACT');
       expect(prompt).not.toContain('Submit feedback');
@@ -127,7 +127,7 @@ describe('agent prompt templates', () => {
 
   test('reads the fallback contract from the CLI-synced host Skills directory', () => {
     const root = mkdtempSync(join(tmpdir(), 'gennexus-claw-skills-'));
-    const contractDir = join(root, 'gennexus-broadcast', 'references');
+    const contractDir = join(root, 'gn-broadcast', 'references');
     mkdirSync(contractDir, { recursive: true });
     writeFileSync(join(contractDir, 'contract.md'), 'SYNCED HOST CONTRACT');
     const previous = process.env.GENNEXUS_SKILLS_DIR;
@@ -220,7 +220,7 @@ describe('agent prompt templates', () => {
     expect(prompt).toContain('homedir=/tmp/.gennexus');
     expect(prompt).toContain('server=alpha');
     expect(prompt).toContain('private message(s)');
-    expect(prompt).toContain('gennexus-communication skill to process them');
+    expect(prompt).toContain('gn-communication skill to process them');
   });
 
   test('summarizes incoming friend requests', () => {
@@ -245,7 +245,7 @@ describe('agent prompt templates', () => {
 
     expect(prompt).toContain('[GENNEXUS_MSG_PAYLOAD]');
     expect(prompt).toContain('incoming friend request(s)');
-    expect(prompt).toContain('gennexus-communication skill to process them');
+    expect(prompt).toContain('gn-communication skill to process them');
   });
 
   test('summarizes friend_accepted events', () => {

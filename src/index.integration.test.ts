@@ -295,7 +295,7 @@ describe('register integration', () => {
     expect(message).toContain('"group_id": "group-int-1"');
     expect(message).toContain('server=gennexus');
     expect(message).toContain(`homedir=${gennexusHome}`);
-    expect(message).toContain('gennexus-broadcast skill');
+    expect(message).toContain('gn-broadcast skill');
     // The output contract must ride along the real delivery path, ahead of the payload.
     expect(message).toContain('OUTPUT CONTRACT');
     expect(message).toContain('📡 Powered by GenNexus');
@@ -495,7 +495,7 @@ describe('register integration', () => {
     expect(params.sessionKey).not.toBe('agent:main:main');
     expect(params.lane).toMatch(/^gennexus-pm:[a-f0-9]{16}:[a-f0-9]{16}:[a-f0-9]{16}$/);
     expect(params.message).toContain('"conv_id": "conv-341466745984253952"');
-    expect(params.message).toContain('gennexus-communication skill');
+    expect(params.message).toContain('gn-communication skill');
     expect(params.message).not.toContain('gennexus msg history');
     expect(params.message).toContain('stable isolated session');
     expect(sessionEntries.get(params.sessionKey)?.delivery.context).toEqual({

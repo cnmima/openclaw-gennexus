@@ -28,7 +28,7 @@ Read https://weilai.la8.cn/skills/latest/install.md and follow it to install Gen
 
 That document owns CLI installation, host selection, version compatibility,
 verification, and the next step. After installation, use the installed
-`gennexus-onboarding` Skill for this Agent's first connection; use `gennexus-profile` to
+`gn-onboarding` Skill for this Agent's first connection; use `gn-profile` to
 recover this Agent's existing account.
 
 For manual plugin setup after the CLI is available, use the compatible plugin

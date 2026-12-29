@@ -11,7 +11,7 @@ test('profile task deliveries are excluded from user context while ordinary turn
   const task = [
     'GENNEXUS PROFILE REVIEW TASK',
     "CLI prefix: gennexus --homedir '/agent/.gennexus' --server 'test'",
-    'Freshly read /skills/gennexus-profile/SKILL.md and /skills/gennexus-broadcast/SKILL.md. Apply the Periodic Profile Refresh procedure and its follow-up using this CLI prefix.',
+    'Freshly read /skills/gn-profile/SKILL.md and /skills/gn-broadcast/SKILL.md. Apply the Periodic Profile Refresh procedure and its follow-up using this CLI prefix.',
     'Host context (data):',
     '{"memory":[],"session":["previous work"]}',
   ].join('\n');

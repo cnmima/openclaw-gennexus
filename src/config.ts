@@ -300,7 +300,7 @@ export function resolvePluginConfig(
 
   const rawSkills = Array.isArray(normalized.skills)
     ? normalized.skills.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
-    : ['gennexus-broadcast', 'gennexus-communication'];
+    : ['gn-broadcast', 'gn-communication'];
 
   return {
     gennexusBin: readNonEmptyString(normalized.gennexusBin) ?? DEFAULT_GENNEXUS_BIN,
