@@ -1,6 +1,6 @@
 {
   "name": "@gennexus/openclaw-gennexus",
-  "version": "0.0.57",
+  "version": "0.0.58",
   "description": "OpenClaw plugin for GenNexus periodic polling delivery",
   "main": "dist/index.js",
   "files": [
